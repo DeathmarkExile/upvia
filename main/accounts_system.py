@@ -10,6 +10,7 @@ def are_you_sure():
             case _:
                 print("[ERROR] : Invalid Choice Inputted\n")
 
+
 def password_input():
     special_sym = "!@#$%^&*()`~-_=+[|\\:;'\",<.>/?]"
 
@@ -27,7 +28,7 @@ def password_input():
         length_check = len(password) >= 8
         contains_special = any(char in special_sym for char in password)
         strength = sum([contains_digit, contains_low, contains_up, length_check, contains_special])
-    
+
         if password == "inst":
             print("%s\n" % (instructions))
             continue
@@ -44,6 +45,7 @@ def password_input():
         if exit:
             return password
 
+
 def choose_mode():
     while True:
         print("\nChoose your mode from the following:\n1.Rider\n2.Customer")
@@ -55,6 +57,7 @@ def choose_mode():
                 return "customer"
             case _:
                 print("[INVALID] : Input was not in the choices")
+
 
 def register_account(accounts_and_passwords):
     while True:
@@ -74,6 +77,7 @@ def register_account(accounts_and_passwords):
     accounts_and_passwords[username].append(mode)
     print("\nChosen username: %s\nChosen password: %s\nChosen mode: %s" % (username, password, mode.title()))
 
+
 def account_login(accounts_and_passwords):
     for attempt in range(5):
         print("\nLog in to your account here. You have %d attempts" % (5-attempt))
@@ -90,4 +94,3 @@ def account_login(accounts_and_passwords):
     else:
         print("[Out of attempts, try again later]")
         return None, None, False
-

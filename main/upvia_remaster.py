@@ -62,15 +62,14 @@ def accounts_database(accounts_file):
     save_DB(accounts_file, accounts_and_passwords)
 
     clear()
-    choices = """
-1 = Register Account
+    choices = """1 = Register Account
 2 = Login Account
 3 = View Accounts
 4 = View Choices
 5 = Enter UPVia
 """
 
-    print("\nHere's what you can do: \n%s" % (choices))
+    print("Here's what you can do: \n%s" % (choices))
     while True:
         act = input("\nEnter chosen action (1-2-3-4-5): ")
         match act:
@@ -105,14 +104,15 @@ def accounts_database(accounts_file):
             case _:
                 print("[INVALID OPTION]")
 
-# =======================================================================================================================================================================================================
 
+# RIDE FUNTIONS
 def get_ride(ride_id):
     rides_data = load_DB(REQUESTS)
     if ride_id in rides_data:
         return rides_data.get(str(ride_id))
     else:
         return None
+
 
 def update_ride(ride_id, changes):
     rides_data = load_DB(REQUESTS)
@@ -121,9 +121,11 @@ def update_ride(ride_id, changes):
         rides_data[ride_id].update(changes)
     save_DB(REQUESTS, rides_data)
 
+
 def clear_screen():
     sys.stdout.write("\033[H\033[2J")
     sys.stdout.flush()
+
 
 def customer_mode():
     while True:
@@ -137,15 +139,15 @@ def customer_mode():
             case _:
                 print("[INVALID] : Input was not in the choices")
 
-# =======================================================================================================================================================================================================
-# Passenger Functions 
 
+# Passenger Functions
 def get_available_places(places, exclude):
     available = []
     for place in places:
         if place != exclude:
             available.append(place)
     return available
+
 
 def pick_place(title, area, places):
     while True:
@@ -160,6 +162,7 @@ def pick_place(title, area, places):
         if choice.isdigit() and 1 <= int(choice) <= len(places):
             return places[int(choice) - 1]
         print("[INVALID] : Place not in choices")
+
 
 def passenger_prompt(title, exclude=None):
     while True:
@@ -183,10 +186,11 @@ def passenger_prompt(title, exclude=None):
         if place is not None:
             return place
 
+
 def wait_flow(ride_id):
     print("\nWaiting for a rider to accept ... Ctrl + C to cancel your request")
     last_status = "waiting"
-    
+
     try:
         while True:
             ride = get_ride(str(ride_id))
@@ -207,16 +211,16 @@ def wait_flow(ride_id):
         if ride is not None and ride["Status"] == "waiting":
             update_ride(str(ride_id), {"Status": "cancelled"})
         print("\nRide/Order was cancelled.")
-            
+
+
 def live_passenger_flow():
     pick_up = passenger_prompt("Pick-up")
     drop_off = passenger_prompt("Drop-off", exclude=pick_up)
     print("Pick-up: %s\nDrop-off: %s" % (pick_up, drop_off))
     return pick_up, drop_off
 
-# =======================================================================================================================================================================================================
-# Rider Functions
 
+# Rider Functions
 def load_rides():
     rides = []
     for r in load_DB(REQUESTS).values():
@@ -224,12 +228,13 @@ def load_rides():
             rides.append(r)
     return rides
 
+
 def show_rides(rides):
     clear_screen()
     print("\n===== UPVia: Rider Interface =====")
     if len(rides) == 0:
         print("No available rides.")
-    for number, r in enumerate(rides, start = 1):
+    for number, r in enumerate(rides, start=1):
         if r["Mode"] == "passenger":
             print("%s. %s: %s -> %s" % (number, r["Name"], r["Pickup"], r["Dropoff"]))
         elif r["Mode"] == "pabakal":
@@ -237,7 +242,8 @@ def show_rides(rides):
             for product, details in r["Order"].items():
                 print("\t- %s (%dx)" % (product, details[0]))
 
-    print("Enter a ride number (Ctrl + C to stop): ", end = "", flush = True)
+    print("Enter a ride number (Ctrl + C to stop): ", end = "", flush=True)
+
 
 def watch_rides(state, stop_event):
     last_modified = None
@@ -255,6 +261,7 @@ def watch_rides(state, stop_event):
             show_rides(state["rides"])
         time.sleep(1)
 
+
 def take_ride(ride_id, rider_name):
     records = load_DB(REQUESTS)
     ride = records.get(str(ride_id))
@@ -264,7 +271,8 @@ def take_ride(ride_id, rider_name):
         ride["Rider"] = rider_name
         save_DB(REQUESTS, records)
         return True
-    return False 
+    return False
+
 
 def rider_trip_prompt(ride):
     if ride["Mode"] == "passenger":
@@ -288,6 +296,7 @@ def rider_trip_prompt(ride):
             case _:
                 print("[INVALID] : Input was not in the choices")
 
+
 def live_rider_flow(name):
     state = {"rides": []}
     stop_event = threading.Event()
@@ -299,7 +308,7 @@ def live_rider_flow(name):
             choice = input().strip()
             if not choice.isdigit():
                 print("[INVALID] : Enter a Number")
-                print("Enter a ride number: ", end="", flush = True)
+                print("Enter a ride number: ", end="", flush=True)
                 continue
 
             index = int(choice) - 1
@@ -314,14 +323,14 @@ def live_rider_flow(name):
                 print("[INVALID] : Ride was already taken")
             else:
                 print("[INVALID] : Ride not in the list.")
-                print("Enter a ride number: ", end = "", flush = True)
+                print("Enter a ride number: ", end="", flush=True)
 
     except KeyboardInterrupt:
         stop_event.set()
         print("\nStopped Searching")
 
-# =======================================================================================================================================================================================================
-# Pabakal
+
+# Pabakal Mode
 def pabakal_flow(grocery_stock, receipt_data, total):
     while True: 
         item_code = input("\nWhat do you want to buy ma'am/sir? (input done if done) ").title().strip()
@@ -342,7 +351,7 @@ def pabakal_flow(grocery_stock, receipt_data, total):
             print("[ERROR]: %s is Out of Stock" % item_details[0])
             continue
 
-        amount = input("How much %s do you want to buy? " % item_details[0]) 
+        amount = input("How much %s do you want to buy? " % item_details[0])
         try:
             amount = int(amount)
             if amount <= 0:
@@ -354,12 +363,13 @@ def pabakal_flow(grocery_stock, receipt_data, total):
             continue
 
         if cost != 0:
-            bakal.stock_print(grocery_stock) 
+            bakal.stock_print(grocery_stock)
             total = bakal.receipt_update(amount, cost, item_details, receipt_data, total) 
-            time.sleep(3) 
+            time.sleep(3)
             bakal.receipt_printer(receipt_data, total)
 
-# =======================================================================================================================================================================================================
+
+# User Flow
 def user_flow(name, role):
     print("======= Welcome to UPVia =======")
     if role == "rider":
@@ -392,13 +402,13 @@ def user_flow(name, role):
             save_DB(STOCK, grocery_stock)
 
             bakal_order = {
-                "id": id,
-                "Name" : name,
-                "Mode" : customer,
+                "id"    : id,
+                "Name"  : name,
+                "Mode"  : customer,
                 "Order" : receipt_data,
                 "Total" : total,
                 "Status": "waiting",
-                "Rider": None
+                "Rider" : None
             }
             records[id] = bakal_order
         save_DB(REQUESTS, records)
