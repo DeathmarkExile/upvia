@@ -1,5 +1,6 @@
 import accounts_system as acc
 import pabakal_mode as bakal
+from terminal_commands import clear
 
 import json
 import time
@@ -9,20 +10,36 @@ import sys
 
 DB_folder = Path("Database_Folder")
 DB_folder.mkdir(exist_ok=True)
+
 REQUESTS = DB_folder / "requests.json"
 ACCOUNTS = DB_folder / "accounts.json"
-STOCK = DB_folder / "grocery_stock.json"
+STOCK    = DB_folder / "grocery_stock.json"
 
 AREAS = {
-    "CAS Area": ["College of Arts and Sciences (CAS)", "College Union Building (CUB)", "Old Admin", "Old Library", "Pidlaoan Hall (CFOS)"],
-    "SoTech Area": ["School of Technology (SoTech)", "Philippine Genome Center (PGC)", "New University Library"],
-    "Main Road": ["New Admin Building","College of Management (CM)","Health Services Unit (HSU)"],
-    "Dorm Area": ["Balay Kanlaon", "Balay Madyaas", "Balay Gumamela","Balay Lampirong","Balay Miagos","International Dorm"],
+    "CAS Area": ["College of Arts and Sciences (CAS)",
+                 "College Union Building (CUB)",
+                 "Old Admin",
+                 "Old Library",
+                 "Pidlaoan Hall (CFOS)"],
+
+    "SoTech Area": ["School of Technology (SoTech)",
+                    "Philippine Genome Center (PGC)",
+                    "New University Library"],
+
+    "Main Road": ["New Admin Building",
+                  "College of Management (CM)",
+                  "Health Services Unit (HSU)"],
+
+    "Dorm Area": ["Balay Kanlaon",
+                  "Balay Madyaas",
+                  "Balay Gumamela",
+                  "Balay Lampirong",
+                  "Balay Miagos",
+                  "International Dorm"],
 }
 
-# =======================================================================================================================================================================================================
-# Load and Save for the Database(s)
 
+# Load and Save for the Database(s)
 def load_DB(DB):
     if not DB.exists():
         return {}
@@ -33,21 +50,26 @@ def load_DB(DB):
     except json.JSONDecodeError:
         return {}
 
+
 def save_DB(DB, records):
     with DB.open("w", encoding="utf-8") as json_file:
         json.dump(records, json_file, indent=4)
 
-# =======================================================================================================================================================================================================
 
 def accounts_database(accounts_file):
     login = False
     accounts_and_passwords = load_DB(accounts_file)
     save_DB(accounts_file, accounts_and_passwords)
-    choices = """1 = Register Account
+
+    clear()
+    choices = """
+1 = Register Account
 2 = Login Account
 3 = View Accounts
 4 = View Choices
-5 = Enter UPVia"""
+5 = Enter UPVia
+"""
+
     print("\nHere's what you can do: \n%s" % (choices))
     while True:
         act = input("\nEnter chosen action (1-2-3-4-5): ")
