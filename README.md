@@ -87,13 +87,6 @@ This is a learning project, and a few things are worth knowing before building o
 - The app uses **file polling** (JSON files checked every second), so it is meant for local demos rather than many concurrent users.
 - There is no admin tool for editing stock. Edit `grocery_stock.json` by hand.
 
-## Ideas for Future Improvements
-
-- Hash passwords (for example with `hashlib` or `bcrypt`)
-- Replace JSON files with SQLite
-- Add ride history and rider/customer ratings
-- Add a restocking option for Pabakal items
-
 ## License
 
 Add a license of your choice (for example MIT) and note it here.
