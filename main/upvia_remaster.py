@@ -136,6 +136,8 @@ def customer_mode():
                 return "passenger"
             case "2" | "pabakal":
                 return "pabakal"
+            case "esc":
+                return "esc"
             case _:
                 print("[INVALID] : Input was not in the choices")
 
@@ -203,7 +205,7 @@ def wait_flow(ride_id):
                     print("\nYour ride/order was cancelled. Looking for another rider...")
                 elif last_status == "completed":
                     print("Your ride/order was completed! Have a nice day!")
-                    return
+                    return True
             time.sleep(1)
 
     except KeyboardInterrupt:
@@ -211,6 +213,7 @@ def wait_flow(ride_id):
         if ride is not None and ride["Status"] == "waiting":
             update_ride(str(ride_id), {"Status": "cancelled"})
         print("\nRide/Order was cancelled.")
+        return False
 
 
 def live_passenger_flow():
@@ -230,7 +233,7 @@ def load_rides():
 
 
 def show_rides(rides):
-    clear_screen()
+    clear()
     print("\n===== UPVia: Rider Interface =====")
     if len(rides) == 0:
         print("No available rides.")
@@ -328,19 +331,22 @@ def live_rider_flow(name):
     except KeyboardInterrupt:
         stop_event.set()
         print("\nStopped Searching")
+        return False
 
 
 # Pabakal Mode
 def pabakal_flow(grocery_stock, receipt_data, total):
+    back_up_copy = load_DB(STOCK)
+
     while True: 
         item_code = input("\nWhat do you want to buy ma'am/sir? (input done if done) ").title().strip()
         if item_code == "Done":
             if len(receipt_data) == 0:
                 print("I don't appreciate window shoppers....")
-                return None, None
+                return None, None, back_up_copy
             else:
                 print("\nYour total balance is %.2fPHP" % total)
-                return total, receipt_data
+                return total, receipt_data, back_up_copy
 
         if item_code not in grocery_stock:
             print("[ERROR]: Invalid Code")
@@ -371,48 +377,76 @@ def pabakal_flow(grocery_stock, receipt_data, total):
 
 # User Flow
 def user_flow(name, role):
-    print("======= Welcome to UPVia =======")
-    if role == "rider":
-        live_rider_flow(name)
-    elif role == "customer":
-        customer = customer_mode()
-        records = load_DB(REQUESTS)
-        id = len(records) + 1
+    while True:
+        clear_screen()
+        print("======= Welcome to UPVia =======")
+        print("[Input 'esc' in order to exit]")
+        if role == "rider":
+            proceed = live_rider_flow(name)
+            
+            if not proceed:
+                leave = input("Input [esc] if you wish to leave UPVia, input anything else if not: ").lower().strip()
+                if leave == "esc":
+                    print("[Now Exiting UPVia...]")
+                    time.sleep(2)
+                    break
 
-        if customer == "passenger":
-            pick_up, drop_off = live_passenger_flow()
-            new_ride = {
-                "id": id,
-                "Name": name,
-                "Mode": customer,
-                "Pickup": pick_up,
-                "Dropoff": drop_off,
-                "Status": "waiting",
-                "Rider": None
-            }
-            records[id] = new_ride
+        elif role == "customer":
+            customer = customer_mode()
+            if customer == "esc":
+                print("[Now Exiting UPVia...]")
+                time.sleep(2)
+                break
 
-        elif customer == "pabakal":
-            grocery_stock = load_DB(STOCK)
-            receipt_data = {}
-            total = 0
+            records = load_DB(REQUESTS)
+            id = len(records) + 1
 
-            bakal.stock_print(grocery_stock)
-            total, receipt_data = pabakal_flow(grocery_stock, receipt_data, total)
-            save_DB(STOCK, grocery_stock)
+            if customer == "passenger":
+                pick_up, drop_off = live_passenger_flow()
+                new_ride = {
+                    "id": id,
+                    "Name": name,
+                    "Mode": customer,
+                    "Pickup": pick_up,
+                    "Dropoff": drop_off,
+                    "Status": "waiting",
+                    "Rider": None
+                }
+                records[id] = new_ride
 
-            bakal_order = {
-                "id"    : id,
-                "Name"  : name,
-                "Mode"  : customer,
-                "Order" : receipt_data,
-                "Total" : total,
-                "Status": "waiting",
-                "Rider" : None
-            }
-            records[id] = bakal_order
-        save_DB(REQUESTS, records)
-        wait_flow(str(id))
+            elif customer == "pabakal":
+                grocery_stock = load_DB(STOCK)
+                receipt_data = {}
+                total = 0
+
+                clear()
+                bakal.stock_print(grocery_stock)
+                total, receipt_data, orig = pabakal_flow(grocery_stock, receipt_data, total)
+                save_DB(STOCK, grocery_stock)
+                if total == None:
+                    print("[Processing...]")
+                    time.sleep(2)
+                    continue
+
+                bakal_order = {
+                    "id"    : id,
+                    "Name"  : name,
+                    "Mode"  : customer,
+                    "Order" : receipt_data,
+                    "Total" : total,
+                    "Status": "waiting",
+                    "Rider" : None
+                }
+                records[id] = bakal_order
+            save_DB(REQUESTS, records)
+            not_cancelled = wait_flow(str(id))
+            if not not_cancelled:
+                save_DB(STOCK, orig)
+            else:
+                pass
+            
+        print("[Processing...]")
+        time.sleep(2)
 
 
 name, role = accounts_database(ACCOUNTS)
